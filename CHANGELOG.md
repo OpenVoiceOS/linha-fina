@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.4a3](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.4a3) (2026-12-05)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.4a2...0.4.4a3)
+
+**Merged pull requests:**
+
+- chore: add Apache-2.0 license [\#27](https://github.com/OpenVoiceOS/linha-fina/pull/27) ([JarbasAl](https://github.com/JarbasAl))
+
 ## [0.4.4a2](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.4a2) (2026-09-18)
 
 [Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.4a1...0.4.4a2)
