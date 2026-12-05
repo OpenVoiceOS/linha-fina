@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.4.4a2](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.4a2) (2026-09-18)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.4a1...0.4.4a2)
+
+**Merged pull requests:**
+
+- test: assert the dict slot map in the two tests that tolerated a list [\#36](https://github.com/OpenVoiceOS/linha-fina/pull/36) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.4.4a1](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.4a1) (2026-09-18)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.3a1...0.4.4a1)
+
+**Merged pull requests:**
+
+- fix: a template match yields one slot map, not the list of every candidate [\#34](https://github.com/OpenVoiceOS/linha-fina/pull/34) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.4.3a1](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.3a1) (2026-09-18)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.2a1...0.4.3a1)
+
+**Merged pull requests:**
+
+- fix: load a typed placeholder as the bare slot [\#32](https://github.com/OpenVoiceOS/linha-fina/pull/32) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.4.2a1](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.2a1) (2026-09-17)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.1a3...0.4.2a1)
+
+**Merged pull requests:**
+
+- fix: pass skill\_id to ovoscope registrations and floor the test extra at ovoscope\>=1.8.2a1 [\#30](https://github.com/OpenVoiceOS/linha-fina/pull/30) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.4.1a3](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.1a3) (2026-08-11)
 
 [Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.1a2...0.4.1a3)
