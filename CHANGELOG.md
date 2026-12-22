@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.5a1](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.5a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.4a3...0.4.5a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#40](https://github.com/OpenVoiceOS/linha-fina/pull/40) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.4.4a3](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.4a3) (2026-12-05)
 
 [Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.4a2...0.4.4a3)
