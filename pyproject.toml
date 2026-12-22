@@ -18,7 +18,7 @@ dependencies = [
     # opm.pipeline entrypoints + the bus-client 2.x stack need modern
     # opm/workshop; bare floors backtrack to ancient releases that still
     # import mycroft_bus_client and break collection.
-    "ovos-plugin-manager>=2.3.0a1,<3.0.0",
+    "ovos-plugin-manager>=2.3.0a1,<4.0.0",
     "ovos-bus-client>=2.5.1a1,<3.0.0",
     "ovos-config",
     "ovos-utils",
