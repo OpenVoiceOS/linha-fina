@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.6a1](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.6a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.5a1...0.4.6a1)
+
+**Merged pull requests:**
+
+- fix: drop the unused langcodes dependency [\#43](https://github.com/OpenVoiceOS/linha-fina/pull/43) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.4.5a1](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.5a1) (2026-12-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.4a3...0.4.5a1)
