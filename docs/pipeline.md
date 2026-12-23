@@ -87,7 +87,7 @@ pipeline uses the prefix to populate `IntentHandlerMatch.skill_id`.
 Each inference call carries a `lang` argument. The pipeline:
 
 1. Checks for an exact-language container.
-2. Falls back to `langcodes.closest_match(lang, available, max_distance=10)`
+2. Falls back to `ovos_spec_tools.closest_lang(lang, available)`
    if no exact match exists. This handles cases like
    `en-AU` → `en-US` gracefully.
 3. Returns `None` if no container is within the distance threshold.

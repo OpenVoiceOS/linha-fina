@@ -22,7 +22,6 @@ dependencies = [
     "ovos-bus-client>=2.5.1a1,<3.0.0",
     "ovos-config",
     "ovos-utils",
-    "langcodes",
     # INTENT-4 SpecMessage registration topics (§6 template) live here
     "ovos-spec-tools>=0.17.3a1",
 ]
