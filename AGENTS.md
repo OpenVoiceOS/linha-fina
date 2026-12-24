@@ -15,7 +15,7 @@ It trains one scikit-learn `MLPClassifier` for each intent.
 | `linha_fina/hierarchical_engine.py` | router, then domain engine |
 | `linha_fina/opm.py` | the flat and domain plugins |
 | `linha_fina/hierarchical_opm.py` | the hierarchical plugin |
-| `test/` | unit tests. `test/end2end/` and `test/test_pipeline_ovoscope.py` use MiniCroft |
+| `test/` | unit tests. `test/end2end/`, `test/test_pipeline_ovoscope.py` and one test in `test/test_domain_pipeline.py` use MiniCroft |
 | `benchmark/` | engine comparison, not part of the package |
 | `docs/` | user documentation and `check_examples.py` |
 
@@ -48,5 +48,12 @@ python3 docs/check_examples.py
 
 ## Docs
 
-`docs/check_examples.py` compares the tables and examples of `README.md` and `docs/` with the source and the tests.
+`docs/check_examples.py` compares these parts of the pages with the source and the tests:
+
+- plugin ids, settings, bus topics and confidence multipliers
+- method signatures, the match table, the dataset table and the word limit
+- the examples of `README.md` and `docs/grouped.md`
+- the method calls in the examples of `docs/engine.md` and `docs/troubleshooting.md`
+
+Check the other tables and statements by hand.
 No workflow runs it. Run it after a change to the code or the docs.

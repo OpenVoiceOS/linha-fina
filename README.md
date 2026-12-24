@@ -10,7 +10,8 @@ see: docs/index.md
 `linha-fina` is an intent engine for [OpenVoiceOS](https://github.com/OpenVoiceOS).
 It is a Python library and a set of intent pipeline plugins.
 It trains one small neural network for each intent, so skills can add and remove intents while the assistant runs.
-It follows the design of [padatious](https://github.com/MycroftAI/padatious) and is a baseline for intent benchmarks, not the recommended default.
+It follows the design of [padatious](https://github.com/MycroftAI/padatious).
+The default OpenVoiceOS pipeline does not include it.
 
 ## Install
 
@@ -104,7 +105,6 @@ print(match.slots)  # {'b': 'twenty five'}
 
 ## Related projects
 
-- [ovos-intent-benchmark](https://github.com/OpenVoiceOS/ovos-intent-benchmark) compares `linha-fina` with other intent engines.
 - [OVOS Plugin Manager](https://github.com/OpenVoiceOS/OVOS-plugin-manager) defines the `opm.pipeline` plugin interface.
 
 ## Credits

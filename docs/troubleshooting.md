@@ -1,7 +1,7 @@
 # Troubleshooting
 <!-- agent-hint
 covers: the causes of no match, a wrong intent, empty slots and a slow first answer
-source: linha_fina/opm.py, linha_fina/engine.py, linha_fina/dynamic.py, linha_fina/keywords.py
+source: linha_fina/opm.py, linha_fina/engine.py, linha_fina/dynamic.py, linha_fina/keywords.py, linha_fina/templates.py
 generated: no
 verify: python3 docs/check_examples.py
 see: pipeline.md, matching.md
@@ -52,6 +52,7 @@ Give each intent a word that the other does not have.
 
 - In OpenVoiceOS, slots come only from slot templates. Add a template that fits the utterance.
 - A sample with `(a|b)` or `[a]` is not expanded. Write each variant as its own sample.
+- A word outside the slots differs from the template in upper or lower case, so the template does not fit. Use the same case in both.
 - A template captures more text than you want. Add a template that names the words around the slot.
 
 ## The first answer is slow

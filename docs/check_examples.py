@@ -215,6 +215,39 @@ for utterance, intent, slots, path in ([code(c) for c in r] for r in rows):
         errors.append(f"docs/matching.md: {utterance!r} gives {direct.group(1)}, not {intent}")
 print(f"compared docs/matching.md matches: {len(rows)}")
 
+# benchmark datasets
+datasets = next(ast.literal_eval(n.value) for n in tree("benchmark/dataset.py").body
+                if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == "DATASETS")
+check("docs/benchmark.md datasets",
+      {code(r[0]): re.search(r"`([^`]+)`", r[1]).group(1)
+       for r in table("docs/benchmark.md", "Name", "Hugging Face repository")},
+      datasets)
+
+# word limit and missing-template multiplier in the prose
+max_words = next(n.value.value for n in ast.walk(tree("linha_fina/opm.py"))
+                 if isinstance(n, ast.Assign) and getattr(n.targets[0], "attr", "") == "max_words")
+for page in ("docs/pipeline.md", "docs/troubleshooting.md"):
+    check(f"{page} word limit",
+          [int(x) for x in re.findall(r"(\d+) words or more", text(page))], [max_words])
+check("docs/troubleshooting.md multiplier",
+      [float(x) for x in re.findall(r"confidence by `([\d.]+)`", text("docs/troubleshooting.md"))],
+      [min(factors)])
+
+# method calls of the examples that print no output
+params = {n.name: [a.arg for a in n.args.args[1:]]
+          for n in cls("IntentEngine", "linha_fina/engine.py").body if isinstance(n, ast.FunctionDef)}
+for page in ("docs/engine.md", "docs/troubleshooting.md"):
+    found = [c for block in python_blocks(page) for c in ast.walk(ast.parse(block))
+             if isinstance(c, ast.Call) and isinstance(c.func, ast.Attribute)
+             and getattr(c.func.value, "id", "") == "engine"]
+    if not found:
+        errors.append(f"{page}: no engine calls in the Python examples")
+    for c in found:
+        names = params.get(c.func.attr)
+        if names is None or len(c.args) > len(names) or any(k.arg not in names for k in c.keywords):
+            errors.append(f"{page}: IntentEngine does not accept {ast.unparse(c)}")
+    print(f"compared {page} example calls: {len(found)}")
+
 for error in errors:
     print("DIFF", error)
 print(f"differences: {len(errors)}")

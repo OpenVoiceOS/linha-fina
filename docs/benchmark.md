@@ -20,7 +20,8 @@ uv pip install --python .venv/bin/python --prerelease=allow -e '.[benchmark]'
 ```
 
 With no dataset name, the script runs both datasets.
-The `--ci` flag prints the results as Markdown.
+The `--ci` flag prints the report of each engine and the summary table as Markdown.
+The dataset header and the threshold table stay plain text.
 The script downloads each dataset from the Hugging Face Hub and uses its `en-US` configurations.
 
 ## Datasets

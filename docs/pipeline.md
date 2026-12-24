@@ -64,13 +64,14 @@ A value of `0` for `conf_high`, `conf_med` or `conf_low` selects the default.
 | `ovos.intent.register.template` | `skill_id`, `intent_name`, `lang`, `samples` | Adds samples to an intent. |
 | `ovos.entity.register` | `skill_id`, `entity_name`, `lang`, `samples` | Stores an entity list. |
 | `ovos.intent.deregister` | `skill_id`, `intent_name` | Removes the intent from all languages. |
-| `ovos.entity.deregister` | `skill_id`, `entity_name`, `lang` | Removes the stored entity list. |
+| `ovos.entity.deregister` | `skill_id`, `entity_name`, `lang` | Removes the stored entity lists of that name in all languages. |
 | `ovos.skill.deregister` | `skill_id` | Removes all intents of the skill. |
 | `ovos.intent.enable` | `skill_id`, `intent_name` | Lets a disabled intent match again. |
 | `ovos.intent.disable` | `skill_id`, `intent_name` | Stops matches of the intent. |
 | `mycroft.ready` | none | Collects the negative samples of each engine. |
 
 A second registration of an intent name adds its samples to the first ones.
+The router of the hierarchical plugin uses only the samples of the last registration of each intent name.
 The plugin does not read `ovos.intent.register.keyword`.
 It does not read the `blacklist`, `required_keywords` or `slot_blacklist` fields.
 The flat plugin reads a `{type:name}` slot as `{name}`. The domain and hierarchical plugins keep the sample as they get it.

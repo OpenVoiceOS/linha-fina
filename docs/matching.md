@@ -29,7 +29,7 @@ It gives the probability that an utterance belongs to the intent.
 
 - The features are the words of the samples of that intent. Each feature says if the word is in the utterance.
 - The engine ignores a word of one or two characters.
-- The engine puts the utterance in lower case, but not the sample words. A sample word with a capital letter never matches.
+- The classifier puts the utterance in lower case, but not the sample words. A sample word with a capital letter never matches.
 - The order of the words has no effect.
 
 The negative samples are the samples of the other intents.
@@ -43,6 +43,8 @@ A confidence value can differ between two runs.
 
 A sample with `{name}` is a slot template.
 [simplematch](https://github.com/tfeldmann/simplematch) fits each template to the utterance and captures the slot text.
+The templates use the utterance as it is.
+The words outside the slots must have the same upper and lower case as the words in the utterance.
 When more than one template fits, `rapidfuzz.fuzz.token_set_ratio` picks the best one.
 
 The engine does not expand `(a|b)` or `[a]`.
