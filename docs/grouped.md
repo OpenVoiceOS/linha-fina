@@ -19,8 +19,8 @@ The classifier of an intent gets negative samples only from the other intents of
 
 ## Minimum number of intents
 
-- Each domain needs two intents or more. A domain with only one intent gives no match. If the `domain` argument of `DomainIntentEngine` names such a domain, the call raises `AttributeError`.
-- Without the `domain` argument, the hierarchical engine also needs two domains or more, because its router is an `IntentEngine`. With one domain, `calc_intent` gives no match and `calc_domain` raises `AttributeError`.
+- Each domain needs two intents or more. A domain that never had a second intent gives no match. If the `domain` argument of `DomainIntentEngine` names such a domain, the call raises `AttributeError`.
+- Without the `domain` argument, the hierarchical engine also needs two domains or more, because its router is an `IntentEngine`. If the engine never had a second domain, `calc_intent` gives no match and `calc_domain` raises `AttributeError`.
 
 ## Example
 
