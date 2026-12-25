@@ -25,15 +25,18 @@ It trains one scikit-learn `MLPClassifier` for each intent.
 uv venv
 uv pip install --python .venv/bin/python --prerelease=allow -e '.[test]'
 .venv/bin/python -m pytest test
-ruff check .
+uvx ruff check .
 python3 docs/check_examples.py
 ```
+
+`lint.yml` in `OpenVoiceOS/gh-automations` pins the ruff release that CI runs.
+A different release can report different rules.
 
 | Workflow in `.github/workflows/` | What it runs |
 |---|---|
 | `build-tests.yml` | `test/` with the `test` extra |
 | `coverage.yml` | coverage of `linha_fina` on `test/` |
-| `lint.yml` | ruff |
+| `lint.yml` | ruff (report only) and actionlint on the workflow files (a finding fails the job) |
 | `ovoscope.yml` | `test/test_pipeline_ovoscope.py` and `test/end2end/` |
 | `opm-check.yml` | plugin discovery, interface and import checks |
 | `license_check.yml`, `pip_audit.yml` | dependency licenses and known vulnerabilities |
