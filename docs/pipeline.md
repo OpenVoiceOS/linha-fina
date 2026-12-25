@@ -1,122 +1,120 @@
-# OPM pipeline
+# OVOS pipeline plugins
+<!-- agent-hint
+covers: plugin ids, stage ids, settings, bus messages, languages, session filters, training time
+source: linha_fina/opm.py, linha_fina/hierarchical_opm.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: grouped.md, troubleshooting.md
+-->
 
-`LinhaFinaPipeline` plugs `IntentEngine` into the OpenVoiceOS intent service
-via the [OPM](https://github.com/OpenVoiceOS/OVOS-plugin-manager) plugin
-interface. It listens on the OVOS messagebus, maintains one engine per
-language, and exposes the three confidence-tier matchers OVOS expects.
+This page tells you how the plugins work inside the OpenVoiceOS intent service.
 
-> **Reminder:** linha-fina is a benchmarking baseline. The pipeline plugin
-> ships so it can be slotted into a real OVOS install for A/B comparison
-> against padatious and successors — not because it's the recommended
-> default. See [Concepts](concepts.md) for context.
+## Plugins
 
-## Entry point
-
-```
-opm.pipeline:
-  ovos-linha-fina-pipeline-plugin = linha_fina.opm:LinhaFinaPipeline
-```
-
-## Configuration
-
-In `mycroft.conf`:
-
-```json
-{
-  "intents": {
-    "pipeline": ["ovos-linha-fina-pipeline-plugin"]
-  },
-  "linha_fina": {
-    "conf_high": 0.8,
-    "conf_med": 0.6,
-    "conf_low": 0.4
-  }
-}
-```
-
-| key | default | meaning |
+| Plugin id | Class | Settings section |
 |---|---|---|
-| `conf_high` | `0.8` | Threshold for `match_high`. The pipeline returns a match only if intent confidence exceeds this. |
-| `conf_med` | `0.6` | Threshold for `match_medium`. |
-| `conf_low` | `0.4` | Threshold for `match_low`. |
+| `ovos-linha-fina-pipeline-plugin` | `linha_fina.opm:LinhaFinaPipeline` | `intents.ovos-linha-fina-pipeline-plugin` |
+| `ovos-linha-fina-domain-pipeline-plugin` | `linha_fina.opm:DomainLinhaFinaPipeline` | `intents.ovos-linha-fina-domain-pipeline-plugin` |
+| `ovos-linha-fina-hierarchical-pipeline-plugin` | `linha_fina.hierarchical_opm:HierarchicalLinhaFinaPipeline` | `intents.ovos-linha-fina-hierarchical-pipeline-plugin` |
 
-In addition, the pipeline reads `lang` (primary language) and
-`secondary_langs` from the top-level OVOS config. Each language gets its own
-`IntentEngine` instance, populated independently as skills register intents
-for that language.
+[Group intents by skill](grouped.md) describes the domain and hierarchical plugins.
 
-## Confidence tiers
+## Stage ids
 
-OVOS's `ConfidenceMatcherPipeline` contract has three matchers; each tier
-runs in a different phase of the intent service's pipeline so that high-
-confidence engines short-circuit before low-confidence ones get a chance.
+Put a plugin id with a suffix in `intents.pipeline`.
+The suffix selects the confidence limit.
+The [README](../README.md#configuration) shows a full example.
 
-| Method | Phase | Use |
+| Suffix | Accepts a match when |
+|---|---|
+| `-high` | the confidence is above `conf_high` |
+| `-medium` | the confidence is above `conf_med` |
+| `-low` | the confidence is above `conf_low` |
+
+An id without a suffix tries the three limits in turn, so it accepts each match above `conf_low`.
+
+## Settings
+
+| Key | Default | Plugins |
 |---|---|---|
-| `match_high(utterances, lang, message)` | Tried first, before any low-confidence engine | Only fires on the most certain matches |
-| `match_medium(utterances, lang, message)` | Mid-pipeline | Catches utterances the high tier passed on |
-| `match_low(utterances, lang, message)` | Last-resort | Permissive; useful as a fallback before unparsed |
+| `conf_high` | `0.8` | all |
+| `conf_med` | `0.6` | all |
+| `conf_low` | `0.4` | all |
+| `domain_threshold` | `0.0` | hierarchical |
 
-All three call into the same `_match_level` helper with a different
-threshold. Below `conf_high` the high matcher returns `None` and OVOS
-proceeds; below all three the engine gives up entirely and the next pipeline
-plugin gets a turn.
+A value of `0` for `conf_high`, `conf_med` or `conf_low` selects the default.
 
-There's also a hard floor of `0.2` applied inside `_calc_lf_intent` —
-predictions below this never escape the pipeline regardless of the tier
-thresholds.
+## Match result
 
-## Messagebus protocol
+| Field | Content |
+|---|---|
+| `match_type` | The intent name, `<skill_id>:<intent_name>`. |
+| `skill_id` | The part of the name before the first `:`. |
+| `match_data` | The slot names and their text. |
+| `utterance` | The utterance that gave the best result. |
 
-The pipeline reuses padatious's bus contract, so existing skills work
-without changes:
+## Bus messages
 
-| Event | Payload | Effect |
+| Message | Fields that the plugin reads | Effect |
 |---|---|---|
-| `padatious:register_intent` | `{name, samples, entity_samples?, lang?}` | Calls `IntentEngine.register_intent` on the matching language container. |
-| `padatious:register_entity` | `{name, samples, lang?}` | Calls `IntentEngine.register_entity`. |
-| `detach_intent` | `{intent_name}` | Removes the intent from all language containers. |
-| `detach_skill` | `{skill_id}` | Removes every intent whose name starts with `{skill_id}:`. |
-| `mycroft.ready` | — | Triggers `train()` on every language container. Without this, training is lazy and the first utterance pays the cost. |
+| `padatious:register_intent` | `name`, `samples` or `file_name`, `lang` | Adds samples to an intent. |
+| `padatious:register_entity` | `name`, `samples` or `file_name`, `lang` | Stores an entity list. |
+| `detach_intent` | `intent_name` | Removes the intent from all languages. |
+| `detach_skill` | `skill_id` | Removes all intents of the skill. |
+| `ovos.intent.register.template` | `skill_id`, `intent_name`, `lang`, `samples` | Adds samples to an intent. |
+| `ovos.entity.register` | `skill_id`, `entity_name`, `lang`, `samples` | Stores an entity list. |
+| `ovos.intent.deregister` | `skill_id`, `intent_name` | Removes the intent from all languages. |
+| `ovos.entity.deregister` | `skill_id`, `entity_name`, `lang` | Removes the stored entity lists of that name in all languages. |
+| `ovos.skill.deregister` | `skill_id` | Removes all intents of the skill. |
+| `ovos.intent.enable` | `skill_id`, `intent_name` | Lets a disabled intent match again. |
+| `ovos.intent.disable` | `skill_id`, `intent_name` | Stops matches of the intent. |
+| `mycroft.ready` | none | Collects the negative samples of each engine. |
 
-Intent names follow the convention `"{skill_id}:{intent_name}"`. The
-pipeline uses the prefix to populate `IntentHandlerMatch.skill_id`.
+A second registration of an intent name adds its samples to the first ones.
+The router of the hierarchical plugin uses only the samples of the last registration of each intent name.
+The plugin does not read `ovos.intent.register.keyword`.
+It does not read the `blacklist`, `required_keywords` or `slot_blacklist` fields.
+The flat plugin reads a `{type:name}` slot as `{name}`. The domain and hierarchical plugins keep the sample as they get it.
 
-## Language routing
+Entity lists have no effect on a match.
+The engines accept an entity value only for an intent that already has a value list, and the plugins give none.
 
-Each inference call carries a `lang` argument. The pipeline:
+## Disabled intents
 
-1. Checks for an exact-language container.
-2. Falls back to `langcodes.closest_match(lang, available, max_distance=10)`
-   if no exact match exists. This handles cases like
-   `en-AU` → `en-US` gracefully.
-3. Returns `None` if no container is within the distance threshold.
+The flat and domain plugins apply `ovos.intent.disable`.
+They give no match for an utterance when its best intent is disabled.
+The hierarchical plugin ignores the message.
 
-## Session-aware filtering
+## Languages
 
-`_calc_lf_intent` consults `SessionManager.get(message)` to honour the
-session's `blacklisted_intents` and `blacklisted_skills`. Matches whose
-intent or skill prefix is blacklisted in the active session are filtered
-out *before* threshold checks, so a low-confidence allowed match can win
-over a high-confidence blacklisted one.
+A plugin makes one engine for `lang` and one for each entry of `secondary_langs` in the OVOS configuration.
+It ignores a registration for a language that is not in this set.
+For an utterance, it uses the closest configured language, as `ovos_spec_tools.closest_lang` finds it.
+When no language is close enough, the plugin gives no match.
 
-## Caching
+The engine has no data for a specific language.
+It learns only from the samples that skills register.
 
-`_calc_lf_intent` is wrapped in `functools.lru_cache(maxsize=3)`. Repeated
-inference on the same utterance (common with multi-tier pipelines where the
-same string is shown to high/medium/low matchers in turn) avoids redundant
-SVM evaluation.
+## Session filters
 
-## Limits
+The flat plugin takes the three best intents and removes those that the session blacklists.
+It also removes each intent with a confidence below `0.2`.
+Then it picks the best of the rest.
+The `ovos-core` intent service also refuses a match of a blacklisted skill or intent.
 
-- `max_words=50` — utterances longer than 50 whitespace-separated tokens are
-  skipped without inference (linha-fina is bag-of-words and would produce
-  noisy scores on long inputs).
-- One engine per language. If you have 50 intents across 10 skills in 3
-  languages, you hold 3 engines × 50 intents × ~1 small SVM each = 150
-  binary classifiers. They're cheap individually.
+## Training time
 
-## Going further
+`mycroft.ready` collects the negative samples.
+Each classifier trains at its first prediction.
+After a registration, the next utterance starts a new training:
 
-- [Tuning](tuning.md) — practical knob-by-knob guide.
-- [Troubleshooting](troubleshooting.md) — "why didn't my intent fire?"
+- The flat plugin trains all classifiers of that language again.
+- The domain plugin trains only the classifiers of the skill that registered.
+- The hierarchical plugin trains its router again. It trains the classifiers of the skill when the router picks that skill.
+
+## Long utterances
+
+The plugins skip an utterance of 50 words or more.
+
+---
+[Home](index.md) · [What it matches →](matching.md)
