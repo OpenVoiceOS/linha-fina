@@ -38,7 +38,7 @@ for match in engine.predict("put on africa", top_n=5):
 
 ## The confidence is low
 
-- The intent has a slot template, but no template fits. The engine multiplies the confidence by `0.75`.
+- The intent has a slot template, but no template fits and no keyword value is in the utterance. The engine multiplies the confidence by `0.75`.
 - The utterance uses words that the samples do not have. Add samples with those words.
 - The samples have capital letters. Write them in lower case.
 - The words that differ have one or two characters. The classifier does not see them.
@@ -58,7 +58,7 @@ Give each intent a word that the other does not have.
 ## The first answer is slow
 
 Each classifier trains at its first prediction, also after `mycroft.ready`.
-A registration makes the engine train its classifiers again.
+After a registration, classifiers train again. [Training time](pipeline.md#training-time) tells you which ones, for each plugin.
 
 ---
 [← Python API](engine.md) · [Home](index.md) · [Benchmark →](benchmark.md)

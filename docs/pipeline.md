@@ -106,7 +106,11 @@ The `ovos-core` intent service also refuses a match of a blacklisted skill or in
 
 `mycroft.ready` collects the negative samples.
 Each classifier trains at its first prediction.
-After a registration, the next utterance trains all classifiers of that engine again.
+After a registration, the next utterance starts a new training:
+
+- The flat plugin trains all classifiers of that language again.
+- The domain plugin trains only the classifiers of the skill that registered.
+- The hierarchical plugin trains its router again. It trains the classifiers of the skill when the router picks that skill.
 
 ## Long utterances
 

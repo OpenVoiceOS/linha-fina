@@ -89,7 +89,7 @@ print(match.slots)  # {'b': 'twenty five'}
 - In OpenVoiceOS, the entity lists that skills register have no effect. Slot values come from the templates.
 - The classifier does not use the order of the words.
 - A word of one or two characters is not a feature.
-- Each classifier trains again at the first utterance after a registration.
+- After a registration, the next utterance makes the engine train again. The flat plugin trains the classifiers of all skills. The domain plugin trains only those of the skill that registered.
 
 ## Documentation
 
