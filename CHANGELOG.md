@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.6a2](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.6a2) (2026-12-25)
+
+[Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.6a1...0.4.6a2)
+
+**Merged pull requests:**
+
+- docs: rewrite the README and add a docs folder [\#45](https://github.com/OpenVoiceOS/linha-fina/pull/45) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.4.6a1](https://github.com/OpenVoiceOS/linha-fina/tree/0.4.6a1) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/linha-fina/compare/0.4.5a1...0.4.6a1)
