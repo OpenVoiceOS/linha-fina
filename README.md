@@ -1,111 +1,117 @@
 # Linha Fina
+<!-- agent-hint
+covers: what linha-fina is, how to install it, the OVOS pipeline config, one Python example, the main limits
+source: pyproject.toml, linha_fina/opm.py, linha_fina/hierarchical_opm.py, linha_fina/engine.py, test/test_match_data_is_a_dict.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-`linha-fina` is an intent engine that adapts to changing reference data at
-run time. It adds and removes intents dynamically, without a fixed training
-pass over the whole intent set.
-
-How it works:
-
-- each intent is an independent SVM that classifies intent vs not-intent
-- each intent uses the other intents' data as "not-intent" training data
-- only the most relevant negative samples are used for training, ranked by
-  [token_set_ratio](https://rapidfuzz.github.io/RapidFuzz/Usage/fuzz.html#token-set-ratio)
-- features are [one-hot-encoded](https://en.wikipedia.org/wiki/One-hot) keyword vectors
-- entity extraction from templates uses [simplematch](https://github.com/tfeldmann/simplematch)
-- entity extraction from wordlists optionally uses [Aho-Corasick](https://en.wikipedia.org/wiki/Aho%E2%80%93Corasick_algorithm)
-
-Limitations:
-- long warm-up time (training happens on first inference)
-- does not scale well to a large number of intents
-- does not take word position into account
-- needs retraining whenever a new intent is added
-
-See the [docs](docs/index.md) for concepts, a quickstart, the full API
-reference, and tuning and troubleshooting guides.
-
-![img.png](img.png)
+`linha-fina` is an intent engine for [OpenVoiceOS](https://github.com/OpenVoiceOS).
+It is a Python library and a set of intent pipeline plugins.
+It trains one small neural network for each intent, so skills can add and remove intents while the assistant runs.
+It follows the design of [padatious](https://github.com/MycroftAI/padatious).
+The default OpenVoiceOS pipeline does not include it.
 
 ## Install
 
 ```bash
-pip install linha-fina
+uv pip install --prerelease=allow linha-fina
 ```
 
-## Usage
+The hierarchical plugin and the OVOS-INTENT-4 messages are not in the stable release 0.1.0, so the command allows prereleases.
+Install the package in the environment that runs OpenVoiceOS, then restart OpenVoiceOS.
+
+## Configuration
+
+Add the stages to `intents.pipeline` in `mycroft.conf`.
+Your list replaces the default list, so keep each other stage that you use.
+
+```json
+{
+  "intents": {
+    "pipeline": [
+      "ovos-stop-pipeline-plugin-high",
+      "ovos-converse-pipeline-plugin",
+      "ovos-linha-fina-pipeline-plugin-high",
+      "ovos-adapt-pipeline-plugin-high",
+      "ovos-fallback-pipeline-plugin-high",
+      "ovos-linha-fina-pipeline-plugin-medium",
+      "ovos-fallback-pipeline-plugin-medium",
+      "ovos-linha-fina-pipeline-plugin-low",
+      "ovos-fallback-pipeline-plugin-low"
+    ],
+    "ovos-linha-fina-pipeline-plugin": {
+      "conf_high": 0.8,
+      "conf_med": 0.6,
+      "conf_low": 0.4
+    }
+  }
+}
+```
+
+The settings section has the name of the plugin, without `-high`, `-medium` or `-low`.
+
+| Key | Default | Effect |
+|---|---|---|
+| `conf_high` | `0.8` | The `-high` stage accepts a confidence above this value. |
+| `conf_med` | `0.6` | The `-medium` stage accepts a confidence above this value. |
+| `conf_low` | `0.4` | The `-low` stage accepts a confidence above this value. |
+
+The package has three plugins.
+
+| Plugin id | Class | How it matches |
+|---|---|---|
+| `ovos-linha-fina-pipeline-plugin` | `linha_fina.opm:LinhaFinaPipeline` | All intents are in one engine. |
+| `ovos-linha-fina-domain-pipeline-plugin` | `linha_fina.opm:DomainLinhaFinaPipeline` | Each skill has an engine, and the best result of all engines wins. |
+| `ovos-linha-fina-hierarchical-pipeline-plugin` | `linha_fina.hierarchical_opm:HierarchicalLinhaFinaPipeline` | A router picks one skill, and then that skill's engine picks the intent. |
+
+## Example
 
 ```python
-from linha_fina.engine import IntentEngine
+from linha_fina import IntentEngine
 
 engine = IntentEngine()
+engine.register_intent("demo:set_brightness",
+                       ["set the brightness to {b}", "brightness {b}"])
+engine.register_intent("demo:volume",
+                       ["set the volume to {v}", "volume {v}"])
 
-intent_1 = ["hello world", "hey there", "hello"]
-intent_2 = ["tell me a joke", "say a joke", "make me laugh"]
-intent_3 = ["how is the weather", "what's the weather like",
-            "what is the weather outside"]
-intent_4 = ["my name is {name}", "call me {name}"]
-intent_5 = ["change the color to {color}",
-            "change light to {color}",
-            "set light to {color}}"]
-
-engine.register_intent("hello", intent_1)
-engine.register_intent("joke", intent_2)
-engine.register_intent("weather", intent_3)
-engine.register_intent("introduce", intent_4)
-engine.register_intent("change_color", intent_5, entity_samples={"color": ["red", "blue"]})
-# you can register more entity examples after intent creation
-engine.register_entity("color", ["yellow", "green"], intent_name="color")
-
-for s in ["hello earth",
-          "call me Casimiro",
-          "my name is Miro",
-          "tell me a joke",
-          "what is the weather",
-          "tell me a joke about the weather",
-          "red blue and green are my 3 favorite colors",
-          "red is my favorite color",
-          "light to blue",
-          "change to green",
-          "make color green"
-          ]:
-    print(s)
-    print(engine.calc_intent(s))
-    # hello earth
-    # IntentMatch(name='hello', slots={}, conf=0.9728585833827678)
-    # call me Casimiro
-    # IntentMatch(name='introduce', slots=[{'name': 'Casimiro'}], conf=0.9236423200801248)
-    # my name is Miro
-    # IntentMatch(name='introduce', slots=[{'name': 'Miro'}], conf=0.9949282563482034)
-    # tell me a joke
-    # IntentMatch(name='joke', slots={}, conf=0.9728801357230902)
-    # what is the weather
-    # IntentMatch(name='weather', slots={}, conf=0.9427588770219081)
-    # tell me a joke about the weather
-    # IntentMatch(name='joke', slots={}, conf=0.9728801357230902)
-    # red blue and green are my 3 favorite colors
-    # IntentMatch(name='change_color', slots={'color': 'green'}, conf=0.9648410361539215)
-    # red is my favorite color
-    # IntentMatch(name='change_color', slots={'color': 'red'}, conf=0.9142220645436988)
-    # light to blue
-    # IntentMatch(name='change_color', slots={'color': 'blue'}, conf=0.9845866111672085)
-    # change to green
-    # IntentMatch(name='change_color', slots={'color': 'green'}, conf=0.9598265049335444)
-    # make color green
-    # IntentMatch(name='change_color', slots={'color': 'green'}, conf=0.9142364945872282)
+match = engine.calc_intent("set the brightness to twenty five")
+print(match.name)   # demo:set_brightness
+print(match.slots)  # {'b': 'twenty five'}
 ```
 
----
+## Limits
+
+- An engine needs two intents or more. With the domain and hierarchical plugins, each skill needs two intents or more.
+- The engine does not expand `(a|b)` or `[a]` in a sample.
+- In OpenVoiceOS, the entity lists that skills register have no effect. Slot values come from the templates.
+- The classifier does not use the order of the words.
+- A word of one or two characters is not a feature.
+- After a registration, the next utterance makes the engine train again. The flat plugin trains the classifiers of all skills. The domain plugin trains only those of the skill that registered.
+
+## Documentation
+
+| Page | What you get there |
+|---|---|
+| [OVOS pipeline plugins](docs/pipeline.md) | Plugin ids, settings, bus messages and languages. |
+| [What it matches](docs/matching.md) | Utterances with their matches, and how the confidence is made. |
+| [Group intents by skill](docs/grouped.md) | The domain and hierarchical engines. |
+| [Python API](docs/engine.md) | The methods of `IntentEngine`. |
+| [Troubleshooting](docs/troubleshooting.md) | The causes of a missing or wrong match. |
+| [Benchmark](docs/benchmark.md) | How to run the comparison script. |
+| [OVOS intent pipeline](https://openvoiceos.github.io/beta-technical-manual/pipelines-overview/) | The stages and stage ids of the OpenVoiceOS intent pipeline. |
 
 ## Related projects
 
-- [OpenVoiceOS/ovos-intent-benchmark](https://github.com/OpenVoiceOS/ovos-intent-benchmark) compares `linha-fina` against other intent engines, including [MycroftAI/padatious](https://github.com/MycroftAI/padatious), the engine `linha-fina` is architecturally based on.
-- [OpenVoiceOS/OVOS-plugin-manager](https://github.com/OpenVoiceOS/OVOS-plugin-manager) defines the `opm.pipeline` plugin interface `linha-fina` implements.
+- [OVOS Plugin Manager](https://github.com/OpenVoiceOS/OVOS-plugin-manager) defines the `opm.pipeline` plugin interface.
 
 ## Credits
 
-Originally an experimental research project by
-[**TigreGóticoLda**](https://tigregotico.pt), polished and donated to
-[OpenVoiceOS](https://openvoiceos.org). Its modernization, integration into
-OpenVoiceOS, and intent benchmarking were funded by the NGI0 Commons Fund.
+[**TigreGótico Lda**](https://tigregotico.pt) started this as an experimental research project, polished it and donated it to
+[OpenVoiceOS](https://openvoiceos.org).
+The NGI0 Commons Fund paid for its modernization, its integration into OpenVoiceOS and its intent benchmarks.
 
 [![NGI0 Commons Fund](./ngi.png)](https://nlnet.nl/project/OpenVoiceOS)
 
@@ -117,4 +123,4 @@ under grant agreement No [101135429](https://cordis.europa.eu/project/id/1011354
 
 ## License
 
-Licensed under the Apache License, Version 2.0. See [LICENSE](./LICENSE).
+Apache License 2.0. See [LICENSE](./LICENSE).
